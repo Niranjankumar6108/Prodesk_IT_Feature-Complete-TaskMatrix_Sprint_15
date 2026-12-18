@@ -1,0 +1,8 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+export default function AuthPage({ mode }) {
+  const isRegister = mode === 'register'; const [form,setForm] = useState({name:'',email:'',password:''}); const [error,setError] = useState(''); const [busy,setBusy] = useState(false); const { authenticate } = useAuth(); const nav=useNavigate();
+  async function submit(e){e.preventDefault();setError('');setBusy(true);try{await authenticate(isRegister?'register':'login',form);nav('/');}catch(err){setError(err.message);}finally{setBusy(false);}}
+  return <main className="auth-wrap"><section className="auth-card"><div className="brand-mark">TM</div><p className="eyebrow">TASKMATRIX WORKSPACE</p><h1>{isRegister?'Create your account':'Welcome back'}</h1><p className="muted">{isRegister?'Organize work. Track progress.':'Sign in to continue to your dashboard.'}</p>{error&&<div className="alert">{error}</div>}<form onSubmit={submit}>{isRegister&&<label>Full name<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required /></label>}<label>Email<input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required /></label><label>Password<input type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required /></label><button className="btn primary full" disabled={busy}>{busy?'Please wait...':isRegister?'Create account':'Login'}</button></form><p className="switch-auth">{isRegister?'Already registered?':'New to TaskMatrix?'} <Link to={isRegister?'/login':'/register'}>{isRegister?'Login':'Create account'}</Link></p></section></main>;
+}
